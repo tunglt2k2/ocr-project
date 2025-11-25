@@ -1,10 +1,13 @@
 import inject
+import threading
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from contextlib import asynccontextmanager
 from starlette.middleware.sessions import SessionMiddleware
 
 from app.core.config import settings
+from app.ocr.ocr import worker_loop
+from app.utils.minio_client import MinioService
 from app.api.v1.router import api_router
 from app.services.user_service import UserService
 from app.services.session_service import SessionService
@@ -16,7 +19,7 @@ from app.repository.otp.otp_interface import OTPInterface
 from app.repository.otp.otp_implement import OTPImplement
 
 # Import controllers
-from app.controllers.v1 import user, current_user
+from app.controllers.v1 import user, current_user, ocr
 from app.authorization.controller import role_controller, permission_controller, feature_controller
 
 
@@ -24,6 +27,19 @@ from app.authorization.controller import role_controller, permission_controller,
 async def lifespan(app: FastAPI):
     # Startup: Chạy khi server khởi động
     print("🚀 Starting OCR Project API...")
+    
+    # Start OCR worker threads
+    workers = []
+    for i in range(settings.OCR_WORKER_THREADS):
+        t = threading.Thread(target=worker_loop, args=(i + 1,), daemon=True)
+        t.start()
+        workers.append(t)
+    
+    # Start MinIO cache cleanup thread
+    threading.Thread(
+        target=MinioService().loop_clear_expired_cache,
+        daemon=True
+    ).start()
     
     print("✅ Application started successfully!")
     
@@ -74,6 +90,7 @@ app.add_middleware(SessionMiddleware, secret_key="secret")
 # Include routers
 app.include_router(api_router, prefix="/api/v1")
 app.include_router(user.router, prefix="/api/v1", tags=["USER"])
+app.include_router(ocr.router, prefix="/api/v1", tags=["OCR"])
 app.include_router(role_controller.router, prefix="/api/v1", tags=["ROLE"])
 app.include_router(permission_controller.router, prefix="/api/v1", tags=["PERMISSION"])
 app.include_router(feature_controller.router, prefix="/api/v1", tags=["FEATURE"])

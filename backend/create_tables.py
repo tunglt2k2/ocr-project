@@ -3,7 +3,7 @@ from app.db.base import Base
 # Import all models to register them
 from app.models import (
     User, Role, Session, user_roles,
-    Permission, Feature, FeatureOperation
+    Permission, Feature, FeatureOperation, Document, OcrPage 
 )
 from app.models.otp import OTP
 

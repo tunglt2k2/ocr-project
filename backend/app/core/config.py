@@ -59,6 +59,24 @@ class Settings:
     MAIL_STARTTLS: bool = os.getenv("MAIL_STARTTLS", "true").lower() == "true"
     MAIL_SSL_TLS: bool = os.getenv("MAIL_SSL_TLS", "false").lower() == "true"
 
+    # OCR Worker threads
+    OCR_WORKER_THREADS: int = int(os.getenv("OCR_WORKER_THREADS", "4"))
+
+    # MinIO Configuration
+    MINIO_ENDPOINT: str = os.getenv("MINIO_ENDPOINT", "minio.example.com")
+    MINIO_ACCESS_KEY: str = os.getenv("MINIO_ACCESS_KEY", "YOUR_MINIO_KEY")
+    MINIO_SECRET_KEY: str = os.getenv("MINIO_SECRET_KEY", "YOUR_MINIO_SECRET")
+    MINIO_BUCKET: str = os.getenv("MINIO_BUCKET", "my-bucket")
+
+    # FPT API Configuration
+    API_KEY: str = os.getenv("API_KEY", "sk-gojYePiQueqAHdllper3UA")
+    VLM_MODEL: str = os.getenv("VLM_MODEL", "FPT.AI-KIE-v1.7")
+    LLM_MODEL: str = os.getenv("LLM_MODEL", "gpt-oss-120b")
+    
+    # VLM and LLM API URLs (separate from API_URL)
+    VLM_API_URL: str = os.getenv("VLM_API_URL", "https://mkp-api.fptcloud.com/v1/chat/completions")
+    LLM_API_URL: str = os.getenv("LLM_API_URL", "https://mkp-api.fptcloud.com/v1/chat/completions")
+
     class Config:
         env_file = ".env"
 

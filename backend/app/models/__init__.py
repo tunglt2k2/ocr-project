@@ -7,6 +7,8 @@ from app.models.user_roles import user_roles
 from app.models.permission import Permission
 from app.models.feature import Feature
 from app.models.feature_operation import FeatureOperation
+from app.models.ocr_page import OcrPage
+from app.models.document import Document
 
-__all__ = ["Base", "User", "Role", "Session", "user_roles", "Permission", "Feature", "FeatureOperation"]
+__all__ = ["Base", "User", "Role", "Session", "user_roles", "Permission", "Feature", "FeatureOperation", "OcrPage", "Document"]
 
